@@ -255,10 +255,11 @@
             // 创建 Peer Connection
             createPeerConnection() {
                 try {
+                    // 1. 创建连接对象
                     this.peerConnection = new RTCPeerConnection(this.iceServers);
                     this.setupPeerConnectionHandlers();
 
-                    // 添加本地流到连接
+                    // 2. 添加本地流媒体轨道到连接
                     if (this.localStream) {
                         this.localStream.getTracks().forEach(track => {
                             this.peerConnection.addTrack(track, this.localStream);
@@ -335,8 +336,10 @@
                 try {
                     this.createPeerConnection();
 
-                    // 创建 Offer
+                    // 创建 Offer(SDP会话描述)
                     const offer = await this.peerConnection.createOffer();
+
+                    // 设置本地描述
                     await this.peerConnection.setLocalDescription(offer);
 
                     // 发送 Offer
@@ -362,13 +365,16 @@
                 this.log(`  收到来自 ${data.from} 的呼叫`);
 
                 try {
+                    // 创建PeerConnection
                     this.createPeerConnection();
 
-                    // 设置远程 Description
+                    // 设置远程 Description (连接到的offer)
                     await this.peerConnection.setRemoteDescription(data.offer);
 
                     // 创建 Answer
                     const answer = await this.peerConnection.createAnswer();
+
+                    // 设置本地描述
                     await this.peerConnection.setLocalDescription(answer);
 
                     // 发送 Answer
